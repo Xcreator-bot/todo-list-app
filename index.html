@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Todo List App | Ammara | MAY26-FE30-55</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<!--
+  React, ReactDOM: the React library.
+  Babel: compiles JSX so the browser understands it.
+  Requires internet connection to load from CDN.
+-->
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<style>
+  /* ── Reset & base ─────────────────────────────── */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    background: #f4f6fb;
+    color: #1c1f26;
+    min-height: 100vh;
+    padding: 40px 20px;
+  }
+
+  /* ── App wrapper ───────────────────────────────── */
+  .app-wrapper {
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  /* ── App header ────────────────────────────────── */
+  .app-header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  .app-header h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #1c1f26;
+    margin-bottom: 4px;
+  }
+
+  .app-header p {
+    font-size: 0.82rem;
+    color: #5b6270;
+  }
+
+  /* ── Stats bar ─────────────────────────────────── */
+  .stats-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .stat-card {
+    flex: 1;
+    background: #ffffff;
+    border: 1px solid #e3e6ec;
+    border-radius: 10px;
+    padding: 10px 14px;
+    text-align: center;
+  }
+
+  .stat-card .stat-number {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #4f46e5;
+  }
+
+  .stat-card .stat-label {
+    font-size: 0.75rem;
+    color: #5b6270;
+  }
+
+  /* ── Add todo form (AddTodo component) ─────────── */
+  .add-todo-form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .add-todo-input {
+    flex: 1;
+    padding: 11px 14px;
+    border: 1px solid #e3e6ec;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #1c1f26;
+    font-size: 0.9rem;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .add-todo-input:focus {
+    border-color: #4f46e5;
+  }
+
+  .add-todo-btn {
+    padding: 11px 20px;
+    background: #4f46e5;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    white-space: nowrap;
+  }
+
+  .add-todo-btn:hover   { opacity: 0.88; }
+  .add-todo-btn:active  { transform: scale(0.97); }
+
+  /* ── Filter tabs ───────────────────────────────── */
+  .filter-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .filter-tab {
+    flex: 1;
+    padding: 7px;
+    border: 1px solid #e3e6ec;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #5b6270;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .filter-tab.active {
+    background: #4f46e5;
+    color: #ffffff;
+    border-color: #4f46e5;
+  }
+
+  /* ── Todo list (TodoList component) ────────────── */
+  .todo-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .todo-empty {
+    text-align: center;
+    color: #5b6270;
+    font-size: 0.88rem;
+    padding: 32px;
+    background: #ffffff;
+    border: 1px solid #e3e6ec;
+    border-radius: 12px;
+  }
+
+  /* ── Todo item (TodoItem component) ────────────── */
+  .todo-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #ffffff;
+    border: 1px solid #e3e6ec;
+    border-radius: 12px;
+    padding: 14px 16px;
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+
+  .todo-item:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  }
+
+  .todo-item.completed {
+    opacity: 0.6;
+    background: #f9fafb;
+  }
+
+  /* Custom checkbox */
+  .todo-checkbox {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid #e3e6ec;
+    background: transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    font-size: 11px;
+    color: #ffffff;
+  }
+
+  .todo-checkbox.checked {
+    background: #4f46e5;
+    border-color: #4f46e5;
+  }
+
+  .todo-text {
+    flex: 1;
+    font-size: 0.92rem;
+    color: #1c1f26;
+    line-height: 1.4;
+  }
+
+  .todo-text.completed {
+    text-decoration: line-through;
+    color: #5b6270;
+  }
+
+  .todo-delete-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: #5b6270;
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.12s, color 0.12s;
+    flex-shrink: 0;
+  }
+
+  .todo-delete-btn:hover {
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+
+  /* ── Clear completed button ────────────────────── */
+  .clear-btn {
+    display: block;
+    width: 100%;
+    margin-top: 14px;
+    padding: 9px;
+    border: 1px solid #e3e6ec;
+    border-radius: 10px;
+    background: transparent;
+    color: #5b6270;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .clear-btn:hover {
+    background: #fee2e2;
+    color: #b91c1c;
+    border-color: #fca5a5;
+  }
+
+  /* ── Footer ────────────────────────────────────── */
+  .app-footer {
+    text-align: center;
+    font-size: 0.75rem;
+    color: #5b6270;
+    margin-top: 28px;
+  }
+</style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script>
+  Babel.registerPreset("react-classic", {
+    presets: [[Babel.availablePresets["react"], { runtime: "classic" }]],
+  });
+</script>
+
+<script type="text/babel" data-presets="react-classic">
+const { useState } = React;
+
+// ─────────────────────────────────────────────────────
+// COMPONENT 1: TodoItem  (smallest unit — leaf component)
+//
+// Receives via PROPS:
+//   todo       → the todo object { id, text, completed }
+//   onToggle   → function to mark complete/incomplete
+//   onDelete   → function to delete this todo
+//
+// This component NEVER owns state — it only displays
+// what it receives and calls handlers from its parent.
+// ─────────────────────────────────────────────────────
+function TodoItem({ todo, onToggle, onDelete }) {
+  return (
+    <div className={`todo-item ${todo.completed ? 'completed' : ''}`}>
+
+      {/* Checkbox — calls onToggle when clicked */}
+      <div
+        className={`todo-checkbox ${todo.completed ? 'checked' : ''}`}
+        onClick={() => onToggle(todo.id)}
+      >
+        {todo.completed && '✓'}
+      </div>
+
+      {/* Todo text — strikethrough when completed */}
+      <span className={`todo-text ${todo.completed ? 'completed' : ''}`}>
+        {todo.text}
+      </span>
+
+      {/* Delete button — calls onDelete when clicked */}
+      <button
+        className="todo-delete-btn"
+        onClick={() => onDelete(todo.id)}
+        aria-label="Delete todo"
+      >
+        ✕
+      </button>
+
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────
+// COMPONENT 2: TodoList  (middle layer — list renderer)
+//
+// Receives via PROPS:
+//   todos      → array of todo objects to display
+//   onToggle   → passes through to each TodoItem
+//   onDelete   → passes through to each TodoItem
+//
+// Renders a TodoItem for each todo in the array.
+// If the list is empty, shows an empty state message.
+// ─────────────────────────────────────────────────────
+function TodoList({ todos, onToggle, onDelete }) {
+  if (todos.length === 0) {
+    return (
+      <div className="todo-empty">
+        No tasks here — add one above! 📝
+      </div>
+    );
+  }
+
+  return (
+    <div className="todo-list">
+      {todos.map((todo) => (
+        // Each TodoItem gets its own todo object + handler props
+        <TodoItem
+          key={todo.id}
+          todo={todo}
+          onToggle={onToggle}
+          onDelete={onDelete}
+        />
+      ))}
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────
+// COMPONENT 3: AddTodo  (controlled form component)
+//
+// Receives via PROPS:
+//   onAdd → function to call when user submits a new todo
+//
+// Manages its OWN state for the input text (inputText).
+// This is the only state this component needs — it's
+// local, nothing else in the app needs to know about
+// what the user is currently typing.
+// ─────────────────────────────────────────────────────
+function AddTodo({ onAdd }) {
+  const [inputText, setInputText] = useState('');
+
+  function handleSubmit(event) {
+    event.preventDefault();              // stop page reload
+    if (!inputText.trim()) return;       // ignore empty input
+    onAdd(inputText.trim());             // send text up to parent
+    setInputText('');                    // clear the input
+  }
+
+  return (
+    <form className="add-todo-form" onSubmit={handleSubmit}>
+      <input
+        className="add-todo-input"
+        type="text"
+        placeholder="Add a new task..."
+        value={inputText}
+        onChange={(e) => setInputText(e.target.value)}
+      />
+      <button type="submit" className="add-todo-btn">
+        + Add
+      </button>
+    </form>
+  );
+}
+
+// ─────────────────────────────────────────────────────
+// COMPONENT 4: App  (parent — owns all shared state)
+//
+// State:
+//   todos  → array of all todo objects
+//   filter → which todos to show ('all', 'active', 'done')
+//
+// All logic lives here. Handlers are passed DOWN as props.
+// This is the "single source of truth" for the app.
+// ─────────────────────────────────────────────────────
+function App() {
+  // STATE #1: list of all todos
+  const [todos, setTodos] = useState([
+    { id: 1, text: 'Learn React Props & State',     completed: true  },
+    { id: 2, text: 'Build a Todo List App',          completed: false },
+    { id: 3, text: 'Understand component hierarchy', completed: false },
+  ]);
+
+  // STATE #2: which filter tab is active
+  const [filter, setFilter] = useState('all');
+
+  // ── Handlers ──────────────────────────────────────
+
+  // Add a new todo — called by AddTodo component
+  function handleAdd(text) {
+    const newTodo = {
+      id: Date.now(),   // unique id using timestamp
+      text: text,
+      completed: false,
+    };
+    setTodos([...todos, newTodo]); // immutable: spread old + add new
+  }
+
+  // Toggle complete/incomplete — called by TodoItem
+  function handleToggle(id) {
+    setTodos(
+      todos.map((todo) =>
+        todo.id === id
+          ? { ...todo, completed: !todo.completed }
+          : todo
+      )
+    );
+  }
+
+  // Delete a todo — called by TodoItem
+  function handleDelete(id) {
+    setTodos(todos.filter((todo) => todo.id !== id));
+  }
+
+  // Clear all completed todos
+  function handleClearCompleted() {
+    setTodos(todos.filter((todo) => !todo.completed));
+  }
+
+  // ── Derived values (computed from state) ──────────
+  const totalCount     = todos.length;
+  const completedCount = todos.filter((t) => t.completed).length;
+  const activeCount    = totalCount - completedCount;
+
+  // Filter the list based on active tab
+  const filteredTodos = todos.filter((todo) => {
+    if (filter === 'active') return !todo.completed;
+    if (filter === 'done')   return  todo.completed;
+    return true; // 'all' — show everything
+  });
+
+  return (
+    <div className="app-wrapper">
+
+      <header className="app-header">
+        <h1>Todo List App</h1>
+        <p>Ammara Majeed · MAY26-FE30-55 · Appverse Technologies</p>
+      </header>
+
+      {/* Stats — derived from state, no extra state needed */}
+      <div className="stats-bar">
+        <div className="stat-card">
+          <div className="stat-number">{totalCount}</div>
+          <div className="stat-label">Total</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-number">{activeCount}</div>
+          <div className="stat-label">Active</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-number">{completedCount}</div>
+          <div className="stat-label">Done</div>
+        </div>
+      </div>
+
+      {/* AddTodo — receives onAdd handler as a prop */}
+      <AddTodo onAdd={handleAdd} />
+
+      {/* Filter tabs */}
+      <div className="filter-tabs">
+        {['all', 'active', 'done'].map((tab) => (
+          <button
+            key={tab}
+            className={`filter-tab ${filter === tab ? 'active' : ''}`}
+            onClick={() => setFilter(tab)}
+          >
+            {tab.charAt(0).toUpperCase() + tab.slice(1)}
+          </button>
+        ))}
+      </div>
+
+      {/* TodoList — receives filtered todos + handlers as props */}
+      <TodoList
+        todos={filteredTodos}
+        onToggle={handleToggle}
+        onDelete={handleDelete}
+      />
+
+      {/* Only show clear button if there are completed todos */}
+      {completedCount > 0 && (
+        <button className="clear-btn" onClick={handleClearCompleted}>
+          Clear {completedCount} completed task{completedCount > 1 ? 's' : ''}
+        </button>
+      )}
+
+      <footer className="app-footer">
+        Built with React Props &amp; State · Component Architecture Task
+      </footer>
+
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+
+</body>
+</html>
